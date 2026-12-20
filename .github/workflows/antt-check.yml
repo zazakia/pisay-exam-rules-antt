@@ -1,0 +1,66 @@
+# Prepared 20 Dec 2026 for a PUBLIC proof-only repo (16 GB free runner).
+# Contains no questions, answer keys, app code, or secrets.
+# Unrun until kilo approves creating/publishing that repo.
+name: AnTT exam-rules check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "verification/**"
+      - ".github/workflows/antt-check.yml"
+
+jobs:
+  antt:
+    runs-on: ubuntu-latest # public repo: 4 vCPU / 16 GB, free
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show machine (evidence)
+        run: |
+          nproc
+          free -h
+          df -h /
+
+      - name: Clone Anthropic Rattle (pinned)
+        run: |
+          git clone https://github.com/anthropics/rattle.git "$RUNNER_TEMP/rattle"
+          cd "$RUNNER_TEMP/rattle"
+          git checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56
+
+      - name: Install rustup (pinned nightly comes from rust-toolchain.toml)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Build AnTT (~15 min, ~9 GiB)
+        working-directory: ${{ runner.temp }}/rattle/antt
+        run: cargo build --release -p antt -p antt-core
+
+      - name: Point proof project at the AnTT std lib
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = "verification/rattle-antt/antt/antt-project.json"
+          cfg = json.load(open(p))
+          cfg["mounts"]["std"] = os.path.join(os.environ["RUNNER_TEMP"], "rattle/antt/lib")
+          json.dump(cfg, open(p, "w"), indent=2)
+          print(open(p).read())
+          PY
+
+      - name: Check exam-rule proofs (must pass)
+        run: |
+          "$RUNNER_TEMP/rattle/antt/target/release/antt" check verification/rattle-antt/antt
+
+      - name: Negative test — false claim must be rejected
+        run: |
+          cp verification/rattle-antt/antt/src/FalseClaim.antt.example \
+             verification/rattle-antt/antt/src/FalseClaim.antt
+          printf '\nmod FalseClaim\n' >> verification/rattle-antt/antt/src/Lib.antt
+          if "$RUNNER_TEMP/rattle/antt/target/release/antt" check verification/rattle-antt/antt; then
+            echo "FAIL: AnTT accepted 20+30+20+20 = 91"
+            exit 1
+          else
+            echo "OK: AnTT rejected the false claim"
+          fi
