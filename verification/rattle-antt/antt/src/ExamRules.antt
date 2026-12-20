@@ -11,7 +11,7 @@
 -- contracts are enforced on the live TypeScript code by
 -- test/rattleAnttContracts.test.ts, which does run in CI.
 
-from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌*◌, ◌<◌, ◌≤◌
 from std.Path use ◌≡◌
 
 -- C1: section counts total 90 (Quant 20, Verbal 30, Science 20, Abstract 20)
