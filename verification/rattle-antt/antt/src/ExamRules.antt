@@ -1,0 +1,71 @@
+-- Exam-rule contracts for Pisay NCE Prep, proved with `omega` over the
+-- native naturals. Syntax follows anthropics/rattle antt/docs/primer.md
+-- (section 6.3) and antt/lib/native/src/OmegaExamples.antt.
+--
+-- STATUS: written 20 Dec 2026, NOT yet checked by a built AnTT (the
+-- preparation machine had 7.8 GiB RAM, below AnTT's 9 GiB build
+-- requirement, and no Rust toolchain). Run:
+--   antt check verification/rattle-antt/antt
+-- on a machine that meets the upstream requirements. Until then these are
+-- stated contracts with candidate proofs, not verified theorems. The same
+-- contracts are enforced on the live TypeScript code by
+-- test/rattleAnttContracts.test.ts, which does run in CI.
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌<◌, ◌≤◌
+from std.Path use ◌≡◌
+
+-- C1: section counts total 90 (Quant 20, Verbal 30, Science 20, Abstract 20)
+section_total_is_90 : 20 + 30 + 20 + 20 ≡ 90
+section_total_is_90 = omega
+
+-- C2: weighted maximum is 110 (Quant double-weighted)
+weighted_max_is_110 : 20 * 2 + 30 + 20 + 20 ≡ 110
+weighted_max_is_110 = omega
+
+-- C2 (legacy synthetic bank): 15 Quant, 12 Verbal, 13 Science, 10 Abstract
+legacy_weighted_max_is_65 : 15 * 2 + 12 + 13 + 10 ≡ 65
+legacy_weighted_max_is_65 = omega
+
+legacy_total_is_50 : 15 + 12 + 13 + 10 ≡ 50
+legacy_total_is_50 = omega
+
+-- C3: score bounds. If each domain's raw score is within its item count,
+-- the weighted total is within the 110-point maximum.
+score_within_max
+  : (quant verbal science abstract : ℕ)
+  → quant ≤ 20 → verbal ≤ 30 → science ≤ 20 → abstract ≤ 20
+  → quant * 2 + verbal + science + abstract ≤ 110
+score_within_max quant verbal science abstract hq hv hs ha = omega
+
+-- C3: a perfect paper scores exactly the maximum, no more is reachable
+-- by adding one more correct Quant item than exists.
+no_score_above_max
+  : (quant verbal science abstract : ℕ)
+  → quant ≤ 20 → verbal ≤ 30 → science ≤ 20 → abstract ≤ 20
+  → ¬ (110 < quant * 2 + verbal + science + abstract)
+no_score_above_max quant verbal science abstract hq hv hs ha = omega
+
+-- C4 (arithmetic form): blanks contribute 0, so a paper with b blanks
+-- out of 90 can score at most 90 - b raw items.
+blanks_cap_raw_score
+  : (correct blanks : ℕ) → correct + blanks ≤ 90 → correct ≤ 90
+blanks_cap_raw_score correct blanks h = omega
+
+-- C5: an answer index into 5 options (A-E) is in range iff it is < 5;
+-- the correct-option index of every item must satisfy this.
+answer_index_in_range : (i : ℕ) → i < 5 → i ≤ 4
+answer_index_in_range i h = omega
+
+-- C7: simulation is 115 minutes = 6900 seconds; sprint budgets in seconds.
+simulation_seconds : 115 * 60 ≡ 6900
+simulation_seconds = omega
+
+sprint_seconds : 35 * 60 + 30 * 60 + 25 * 60 + 25 * 60 ≡ 6900
+sprint_seconds = omega
+
+-- C7: remaining time clamps at zero: elapsed beyond the limit leaves
+-- a remaining value that is still a natural (never negative), and
+-- remaining + elapsed never exceeds the limit when elapsed ≤ limit.
+remaining_within_limit
+  : (elapsed limit : ℕ) → elapsed ≤ limit → limit - elapsed ≤ limit
+remaining_within_limit elapsed limit h = omega

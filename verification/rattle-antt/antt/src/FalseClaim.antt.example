@@ -1,0 +1,9 @@
+-- NEGATIVE TEST ONLY. This claim is false; a working AnTT must reject it.
+-- Copy to FalseClaim.antt and add `mod FalseClaim` to Lib.antt, run
+-- `antt check`, confirm rejection, then remove both again.
+
+from Prim.Native.Nat use ◌+◌
+from std.Path use ◌≡◌
+
+false_section_total : 20 + 30 + 20 + 20 ≡ 91
+false_section_total = omega

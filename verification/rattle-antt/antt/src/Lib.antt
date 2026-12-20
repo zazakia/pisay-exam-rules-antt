@@ -1,0 +1,5 @@
+-- Pisay NCE Prep exam-rule proofs. See ../../README.md for how to check.
+-- FalseClaim.antt.example is deliberately NOT a module here: it must be
+-- rejected by AnTT, and is only copied in for the negative test.
+
+mod ExamRules
