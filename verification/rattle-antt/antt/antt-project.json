@@ -1,0 +1,7 @@
+{
+  "name": "pisay-exam-rules",
+  "native-extensions": ["nat"],
+  "mounts": {
+    "std": "../../../../rattle/antt/lib"
+  }
+}
