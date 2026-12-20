@@ -1,0 +1,69 @@
+// Pisay NCE Prep exam rules as a small Rattle model.
+//
+// STATUS: written 20 Dec 2026, NOT compiled or proof-checked. Building the
+// Rattle compiler needs x86-64 Linux with AVX2, 32 GiB RAM and 4-6 hours
+// (upstream README); the preparation machine had 7.8 GiB total. Contract
+// syntax (`requires { ... }` / `ensures { ... }`, `result`) follows
+// anthropics/rattle library code. The same contracts are enforced on the
+// live TypeScript app by test/rattleAnttContracts.test.ts.
+//
+// This is an offline model of the deterministic rules only. The app itself
+// stays TypeScript: Rattle targets x86-64 Linux executables, not the
+// browser / Cloudflare Pages / Expo.
+
+/// Section sizes of the official 90-item NCE format.
+pub const QUANT_ITEMS: u64 = 20;
+pub const VERBAL_ITEMS: u64 = 30;
+pub const SCIENCE_ITEMS: u64 = 20;
+pub const ABSTRACT_ITEMS: u64 = 20;
+
+/// C1: the four sections total 90 items.
+pub fn section_total() -> u64
+    ensures { result ≡ 90 }
+{
+    QUANT_ITEMS + VERBAL_ITEMS + SCIENCE_ITEMS + ABSTRACT_ITEMS
+}
+
+/// C2: Quant is double-weighted, so the weighted maximum is 110.
+pub fn weighted_max() -> u64
+    ensures { result ≡ 110 }
+{
+    QUANT_ITEMS * 2 + VERBAL_ITEMS + SCIENCE_ITEMS + ABSTRACT_ITEMS
+}
+
+/// C3: weighted score from per-domain raw scores stays within the maximum,
+/// provided each raw score is within its section size.
+pub fn weighted_score(quant: u64, verbal: u64, science: u64, abstract_: u64) -> u64
+    requires { quant ≤ 20 }
+    requires { verbal ≤ 30 }
+    requires { science ≤ 20 }
+    requires { abstract_ ≤ 20 }
+    ensures { result ≤ 110 }
+{
+    quant * 2 + verbal + science + abstract_
+}
+
+/// C5: an answer index is valid only inside the 5 options A-E.
+pub fn answer_index_valid(index: u64) -> bool
+    ensures { (result ≡ true) ↔ index < 5 }
+{
+    index < 5
+}
+
+/// C7: simulation length in seconds (115 minutes), and remaining time
+/// clamped at zero so it can never go negative.
+pub fn simulation_seconds() -> u64
+    ensures { result ≡ 6900 }
+{
+    115 * 60
+}
+
+pub fn remaining_seconds(elapsed: u64, limit: u64) -> u64
+    ensures { result ≤ limit }
+{
+    if elapsed >= limit {
+        0
+    } else {
+        limit - elapsed
+    }
+}
